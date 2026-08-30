@@ -39,7 +39,7 @@ async def login(payload: LoginRequest, response: Response, db: AsyncSession = De
         key="refresh_token",
         value=refresh_token,
         httponly=True,
-        secure=False,  # set True in production
+        secure=settings.COOKIE_SECURE,
         samesite="lax",
         max_age=settings.REFRESH_TOKEN_EXPIRE_DAYS * 86400,
     )

@@ -16,6 +16,7 @@ dist/
 
 # Frontend Output
 frontend/dist/
+backend/static/
 
 # Local Environment & Secrets
 .env

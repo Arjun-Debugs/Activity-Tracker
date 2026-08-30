@@ -1,7 +1,10 @@
 import logging
 from contextlib import asynccontextmanager
+from pathlib import Path
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 
 from app.core.config import settings
 from app.api import auth, users, teams, clients, activities, action_items, notifications, reports
@@ -48,3 +51,19 @@ app.include_router(reports.router)
 @app.get("/health")
 async def health():
     return {"status": "ok"}
+
+
+# Serve the built frontend (frontend/dist copied to backend/static at image build time),
+# so the API and SPA share one origin in production. Absent locally, where the Vite dev
+# server serves the frontend instead.
+STATIC_DIR = Path(__file__).parent.parent / "static"
+
+if STATIC_DIR.is_dir():
+    app.mount("/assets", StaticFiles(directory=STATIC_DIR / "assets"), name="assets")
+
+    @app.get("/{full_path:path}")
+    async def serve_frontend(full_path: str):
+        candidate = STATIC_DIR / full_path
+        if full_path and candidate.is_file():
+            return FileResponse(candidate)
+        return FileResponse(STATIC_DIR / "index.html")
