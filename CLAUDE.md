@@ -43,6 +43,10 @@ npm run test        # vitest (jsdom environment, setup in src/test/setup.ts)
 
 `docker-compose.yml` runs Postgres + backend (with migrations/seed on startup) + frontend dev server together. Env vars come from `.env` (copy from `.env.example`).
 
+### Deployment
+
+`render.yaml` deploys the root `Dockerfile` (single image, no compose) to Render as a web service. `SECRET_KEY` is auto-generated, `DATABASE_URL` must be set manually in the Render dashboard, `COOKIE_SECURE=true` is forced (refresh-token cookie requires HTTPS in this mode).
+
 ### Demo accounts (seeded by `app/seed.py`)
 
 | Role | Email | Password |
